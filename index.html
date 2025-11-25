@@ -1,0 +1,661 @@
+import React, { useState } from 'react';
+import { CheckCircle, XCircle, ChevronRight, RotateCcw, Award, BookOpen, HelpCircle } from 'lucide-react';
+
+const quizData = [
+  {
+    question: "मैक्सिको और मध्य अमेरिका में स्थानांतरित कृषि (Shifting Cultivation) को किस नाम से जाना जाता है?",
+    options: [
+      { text: "मिल्पा (Milpa)", isCorrect: true, rationale: "NCERT के अनुसार, मैक्सिको और मध्य अमेरिका में कर्तन एवं दहन कृषि को 'मिल्पा' कहा जाता है।" },
+      { text: "रोका (Roca)", isCorrect: false, rationale: "रोका ब्राजील में प्रचलित नाम है।" },
+      { text: "लदांग (Ladang)", isCorrect: false, rationale: "लदांग शब्द मलेशिया और इंडोनेशिया के लिए प्रयुक्त होता है।" },
+      { text: "चेना (Chena)", isCorrect: false, rationale: "चेना श्रीलंका में स्थानांतरित कृषि का नाम है।" }
+    ],
+    hint: "यह नाम 'M' अक्षर से शुरू होता है और लैटिन अमेरिकी क्षेत्र से संबंधित है।"
+  },
+  {
+    question: "वियतनाम में स्थानांतरित कृषि को क्या कहा जाता है?",
+    options: [
+      { text: "रे (Ray)", isCorrect: true, rationale: "वियतनाम में इसे 'रे' कहा जाता है, जो परीक्षाओं में अक्सर पूछा जाता है।" },
+      { text: "मसोल (Masole)", isCorrect: false, rationale: "मसोल मध्य अफ्रीका (कांगो) से संबंधित है।" },
+      { text: "टोंग्या (Taungya)", isCorrect: false, rationale: "टोंग्या म्यांमार में प्रचलित नाम है।" },
+      { text: "झूम (Jhum)", isCorrect: false, rationale: "झूम भारत के उत्तर-पूर्वी राज्यों का स्थानीय नाम है।" }
+    ],
+    hint: "यह दो अक्षरों का एक छोटा नाम है जो सूर्य की किरण (Ray) जैसा उच्चारित होता है।"
+  },
+  {
+    question: "निम्नलिखित में से कौन सा युग्म (स्थानांतरित कृषि - क्षेत्र) सुमेलित नहीं है?",
+    options: [
+      { text: "लदांग - मलेशिया", isCorrect: false, rationale: "यह सही सुमेलित है; मलेशिया और इंडोनेशिया में इसे लदांग कहते हैं।" },
+      { text: "मिल्पा - मैक्सिको", isCorrect: false, rationale: "यह भी सही सुमेलित है।" },
+      { text: "रोका - ब्राजील", isCorrect: false, rationale: "यह भी सही सुमेलित है।" },
+      { text: "चेना - थाईलैंड", isCorrect: true, rationale: "यह गलत सुमेलित है। 'चेना' श्रीलंका में प्रचलित है, न कि थाईलैंड में (थाईलैंड में इसे 'तमराई' कहते हैं)।" }
+    ],
+    hint: "श्रीलंका का प्राचीन नाम सीलोन था, जहाँ यह कृषि प्रचलित है।"
+  },
+  {
+    question: "अंगूरों की व्यापारिक स्तर पर खेती क्या कहलाती है?",
+    options: [
+      { text: "सेरीकल्चर (Sericulture)", isCorrect: false, rationale: "सेरीकल्चर रेशम उत्पादन से संबंधित है।" },
+      { text: "विटिकल्चर (Viticulture)", isCorrect: true, rationale: "अंगूरों (Vines) की खेती को विटिकल्चर कहा जाता है, जो भूमध्यसागरीय कृषि की विशेषता है।" },
+      { text: "पिसिकल्चर (Pisciculture)", isCorrect: false, rationale: "पिसिकल्चर मछली पालन को कहते हैं।" },
+      { text: "हॉर्टिकल्चर (Horticulture)", isCorrect: false, rationale: "हॉर्टिकल्चर में फल, फूल और सब्जियों की बागवानी शामिल है।" }
+    ],
+    hint: "शराब (Wine) बनाने के लिए अंगूरों की लताओं (Vines) की खेती की जाती है."
+  },
+  {
+    question: "'ओलेरीकल्चर' (Olericulture) का संबंध किससे है?",
+    options: [
+      { text: "सब्जियों की खेती से", isCorrect: true, rationale: "ओलेरीकल्चर विशेष रूप से सब्जियों के उत्पादन से संबंधित है।" },
+      { text: "फलों की खेती से", isCorrect: false, rationale: "फलों की खेती को पोमोलॉजी (Pomology) कहा जाता है।" },
+      { text: "फूलों की खेती से", isCorrect: false, rationale: "फूलों की खेती फ्लोरीकल्चर कहलाती है।" },
+      { text: "रेशम उत्पादन से", isCorrect: false, rationale: "रेशम उत्पादन सेरीकल्चर है।" }
+    ],
+    hint: "इसमें जमीन पर फैलने वाली बेलों वाली फसलें (जैसे कद्दू, लौकी) और अन्य शाक शामिल हैं।"
+  },
+  {
+    question: "व्यापारिक स्तर पर फूलों की खेती को क्या कहा जाता है?",
+    options: [
+      { text: "फ्लोरीकल्चर (Floriculture)", isCorrect: true, rationale: "पुष्प (Flower) उत्पादन को फ्लोरीकल्चर कहते हैं।" },
+      { text: "सिल्वीकल्चर (Silviculture)", isCorrect: false, rationale: "सिल्वीकल्चर वनों के संरक्षण और संवर्धन से संबंधित है।" },
+      { text: "वर्मीकल्चर (Vermiculture)", isCorrect: false, rationale: "वर्मीकल्चर केंचुआ पालन से संबंधित है।" },
+      { text: "एपीकल्चर (Apiculture)", isCorrect: false, rationale: "एपीकल्चर मधुमक्खी पालन है।" }
+    ],
+    hint: "नाम में ही 'Flower' शब्द छिपा है।"
+  },
+  {
+    question: "ब्राजील में 'फैजेंडा' (Fazenda) क्या है?",
+    options: [
+      { text: "लौह अयस्क की खदानें", isCorrect: false, rationale: "ब्राजील में लौह अयस्क होता है, लेकिन फैजेंडा कृषि से संबंधित शब्द है।" },
+      { text: "कॉफी के बागान", isCorrect: true, rationale: "ब्राजील दुनिया का सबसे बड़ा कॉफी उत्पादक है और यहाँ के कॉफी बागानों को 'फैजेंडा' कहा जाता है।" },
+      { text: "भेड़ पालन केंद्र", isCorrect: false, rationale: "भेड़ पालन केंद्र आमतौर पर ऑस्ट्रेलिया में 'स्टेशन' कहलाते हैं।" },
+      { text: "स्थानांतरित कृषि का नाम", isCorrect: false, rationale: "स्थानांतरित कृषि को ब्राजील में 'रोका' कहते हैं, फैजेंडा नहीं।" }
+    ],
+    hint: "ब्राजील को दुनिया का 'कहवा पात्र' (Coffee Pot) भी कहा जाता है।"
+  },
+  {
+    question: "किस देश में सहकारी कृषि (Co-operative Farming) सबसे अधिक सफल रही है?",
+    options: [
+      { text: "रूस", isCorrect: false, rationale: "रूस में सामूहिक कृषि (कोलखोज) का प्रचलन था।" },
+      { text: "डेनमार्क", isCorrect: true, rationale: "डेनमार्क में प्रत्येक किसान सहकारी समिति का सदस्य है, और यह मॉडल वहाँ सर्वाधिक सफल रहा है।" },
+      { text: "भारत", isCorrect: false, rationale: "भारत में सहकारी कृषि के प्रयास हुए हैं लेकिन यह डेनमार्क जितनी सफल नहीं है।" },
+      { text: "चीन", isCorrect: false, rationale: "चीन में साम्यवादी सरकार के अधीन कृषि होती रही है।" }
+    ],
+    hint: "यह यूरोप का एक देश है जो अपने डेयरी उत्पादों के लिए प्रसिद्ध है।"
+  },
+  {
+    question: "सामूहिक कृषि (Collective Farming) को पूर्व सोवियत संघ में किस नाम से जाना जाता था?",
+    options: [
+      { text: "कोलखोज (Kolkhoz)", isCorrect: true, rationale: "सोवियत संघ में सामूहिक कृषि फार्मों को 'कोलखोज' कहा जाता था।" },
+      { text: "सोवखोज", isCorrect: false, rationale: "सोवखोज राजकीय फार्म होते थे, जबकि 'कोलखोज' सामूहिक कृषि का अधिक प्रचलित शब्द है (एनसीईआरटी आधारित)." },
+      { text: "मिल्पा", isCorrect: false, rationale: "मिल्पा मेक्सिको की कृषि है।" },
+      { text: "लदांग", isCorrect: false, rationale: "लदांग मलेशिया की कृषि है।" }
+    ],
+    hint: "यह शब्द 'K' से शुरू होता है।"
+  },
+  {
+    question: "'ट्रक फार्मिंग' (Truck Farming) का संबंध मुख्य रूप से किससे है?",
+    options: [
+      { text: "अनाज कृषि से", isCorrect: false, rationale: "अनाज कृषि में ट्रकों का उपयोग होता है, लेकिन यह शब्द इसके लिए नहीं है।" },
+      { text: "सब्जी एवं फल उत्पादन से", isCorrect: true, rationale: "बाजार से दूरी के आधार पर रात भर में ट्रक द्वारा सब्जियां भेजने के कारण इसे 'ट्रक कृषि' कहते हैं।" },
+      { text: "मुर्गी पालन से", isCorrect: false, rationale: "मुर्गी पालन को पोल्ट्री फार्मिंग कहते हैं।" },
+      { text: "रेशम उत्पादन से", isCorrect: false, rationale: "यह सेरीकल्चर है।" }
+    ],
+    hint: "इसमें नाशवान (perishable) उत्पादों को जल्दी बाजार पहुँचाना होता है।"
+  },
+  {
+    question: "उत्तरी अमेरिका के शीतोष्ण घास के मैदान क्या कहलाते हैं?",
+    options: [
+      { text: "प्रेयरी (Prairies)", isCorrect: true, rationale: "उत्तरी अमेरिका (USA/कनाडा) के घास के मैदानों को प्रेयरी कहा जाता है, जो गेहूँ के लिए प्रसिद्ध हैं।" },
+      { text: "स्टेप्स (Steppes)", isCorrect: false, rationale: "स्टेप्स यूरेशिया (यूरोप और एशिया) में पाए जाते हैं।" },
+      { text: "पम्पास (Pampas)", isCorrect: false, rationale: "पम्पास दक्षिण अमेरिका (अर्जेंटीना) में हैं।" },
+      { text: "वेल्ड (Veld)", isCorrect: false, rationale: "वेल्ड दक्षिण अफ्रीका में पाए जाते हैं।" }
+    ],
+    hint: "यह क्षेत्र 'विश्व की रोटी की टोकरी' (Bread Basket of the World) का हिस्सा है।"
+  },
+  {
+    question: "अर्जेंटीना के घास के मैदानों को क्या कहा जाता है?",
+    options: [
+      { text: "पम्पास (Pampas)", isCorrect: true, rationale: "अर्जेंटीना के उपजाऊ घास के मैदान पम्पास कहलाते हैं।" },
+      { text: "केंटरबरी (Canterbury)", isCorrect: false, rationale: "केंटरबरी घास के मैदान न्यूजीलैंड में हैं।" },
+      { text: "लैनोस (Llanos)", isCorrect: false, rationale: "लैनोस वेनेजुएला (उष्णकटिबंधीय) में हैं।" },
+      { text: "डाउन्स (Downs)", isCorrect: false, rationale: "डाउन्स ऑस्ट्रेलिया में हैं।" }
+    ],
+    hint: "यह नाम 'P' अक्षर से शुरू होता है।"
+  },
+  {
+    question: "दक्षिण अफ्रीका के शीतोष्ण घास के मैदान क्या कहलाते हैं?",
+    options: [
+      { text: "वेल्ड (Veld)", isCorrect: true, rationale: "दक्षिण अफ्रीका के घास के मैदानों को 'वेल्ड' कहा जाता है।" },
+      { text: "सवाना (Savanna)", isCorrect: false, rationale: "सवाना उष्णकटिबंधीय घास के मैदान हैं, जो अफ्रीका में हैं लेकिन शीतोष्ण नहीं।" },
+      { text: "प्रेयरी", isCorrect: false, rationale: "प्रेयरी उत्तरी अमेरिका में हैं।" },
+      { text: "डाउन्स", isCorrect: false, rationale: "डाउन्स ऑस्ट्रेलिया में हैं।" }
+    ],
+    hint: "डच भाषा के मूल शब्द से बना यह नाम है।"
+  },
+  {
+    question: "ऑस्ट्रेलिया के शीतोष्ण घास के मैदानों का नाम क्या है?",
+    options: [
+      { text: "डाउन्स (Downs)", isCorrect: true, rationale: "ऑस्ट्रेलिया में मुर्रे-डार्लिंग बेसिन के आसपास के घास के मैदान 'डाउन्स' कहलाते हैं।" },
+      { text: "कैंटरबरी", isCorrect: false, rationale: "कैंटरबरी न्यूजीलैंड में है।" },
+      { text: "पुस्टाज (Puszta)", isCorrect: false, rationale: "पुस्टाज हंगरी (यूरोप) में पाए जाते हैं।" },
+      { text: "स्टेप्स", isCorrect: false, rationale: "स्टेप्स यूरेशिया में हैं।" }
+    ],
+    hint: "क्रिकेट में 'Down Under' किसे कहा जाता है?"
+  },
+  {
+    question: "यूरेशिया (यूरोप + एशिया) के शीतोष्ण घास के मैदान क्या कहलाते हैं?",
+    options: [
+      { text: "स्टेप्स (Steppes)", isCorrect: true, rationale: "यूरेशिया के विशाल घास के मैदानों को स्टेप्स कहा जाता है।" },
+      { text: "वेल्ड", isCorrect: false, rationale: "वेल्ड दक्षिण अफ्रीका में हैं।" },
+      { text: "पम्पास", isCorrect: false, rationale: "पम्पास दक्षिण अमेरिका में हैं।" },
+      { text: "सवाना", isCorrect: false, rationale: "सवाना उष्णकटिबंधीय घास है।" }
+    ],
+    hint: "मध्य एशिया के खानाबदोश (जैसे मंगोल) इन्हीं मैदानों में रहते थे।"
+  },
+  {
+    question: "जर्मनी का 'रूर प्रदेश' (Ruhr Region) किस खनिज के लिए प्रसिद्ध है?",
+    options: [
+      { text: "सोना", isCorrect: false, rationale: "सोना दक्षिण अफ्रीका (जोहान्सबर्ग) या ऑस्ट्रेलिया में प्रमुख है।" },
+      { text: "कोयला और इस्पात", isCorrect: true, rationale: "रूर घाटी जर्मनी का प्रमुख कोयला क्षेत्र है और इसी कारण यहाँ लौह-इस्पात उद्योग विकसित हुआ।" },
+      { text: "पेट्रोलियम", isCorrect: false, rationale: "पेट्रोलियम मध्य पूर्व या USA/रूस के कुछ भागों में प्रमुख है।" },
+      { text: "तांबा", isCorrect: false, rationale: "तांबा चिली या जाम्बिया में प्रमुख है।" }
+    ],
+    hint: "इसे 'यूरोप का औद्योगिक हृदय' कहा जाता है।"
+  },
+  {
+    question: "संयुक्त राज्य अमेरिका का 'पिट्सबर्ग' (Pittsburgh) क्षेत्र किस उद्योग के लिए जाना जाता है?",
+    options: [
+      { text: "सूती वस्त्र", isCorrect: false, rationale: "सूती वस्त्र के लिए मैनचेस्टर या ओसाका प्रसिद्ध हैं।" },
+      { text: "लौह-इस्पात", isCorrect: true, rationale: "पिट्सबर्ग को ऐतिहासिक रूप से 'विश्व की इस्पात राजधानी' कहा जाता था।" },
+      { text: "कागज उद्योग", isCorrect: false, rationale: "कागज उद्योग कनाडा में अधिक प्रमुख है।" },
+      { text: "जहाज निर्माण", isCorrect: false, rationale: "जहाज निर्माण तटीय क्षेत्रों (जैसे जापान) में अधिक होता है।" }
+    ],
+    hint: "इसे अब 'जंग का कटोरा' (Rust Bowl) भी कहा जाता है।"
+  },
+  {
+    question: "जापान का 'ओसाका' (Osaka) शहर किस उपनाम से जाना जाता है?",
+    options: [
+      { text: "जापान का मैनचेस्टर", isCorrect: true, rationale: "सूती वस्त्र उद्योग की अधिकता के कारण ओसाका को 'जापान का मैनचेस्टर' कहा जाता है।" },
+      { text: "जापान का डेट्रायट", isCorrect: false, rationale: "नागोया को कभी-कभी ऑटोमोबाइल के कारण जापान का डेट्रायट कहा जाता है, ओसाका को नहीं।" },
+      { text: "जापान का पिट्सबर्ग", isCorrect: false, rationale: "यह उपनाम 'यावाता' या 'किता-क्यूशू' के लिए अधिक उपयुक्त हो सकता है।" },
+      { text: "जापान का सिलिकॉन वैली", isCorrect: false, rationale: "यह तकनीकी शहरों के लिए प्रयुक्त हो सकता है।" }
+    ],
+    hint: "मैनचेस्टर (UK) सूती वस्त्र के लिए प्रसिद्ध था, वही समानता यहाँ है।"
+  },
+  {
+    question: "USA का 'डेट्रायट' (Detroit) शहर किस उद्योग के लिए विश्व प्रसिद्ध है?",
+    options: [
+      { text: "फिल्म उद्योग", isCorrect: false, rationale: "फिल्म उद्योग लॉस एंजिल्स (हॉलीवुड) में है।" },
+      { text: "ऑटोमोबाइल (मोटरगाड़ी)", isCorrect: true, rationale: "डेट्रायट फोर्ड, जनरल मोटर्स जैसी कंपनियों का गढ़ है, इसलिए इसे 'Motor City' कहा जाता है।" },
+      { text: "सूचना प्रौद्योगिकी", isCorrect: false, rationale: "IT का केंद्र सिलिकॉन वैली (कैलिफोर्निया) है।" },
+      { text: "वायुयान निर्माण", isCorrect: false, rationale: "वायुयान निर्माण सिएटल (बोइंग) में प्रमुख है।" }
+    ],
+    hint: "यहाँ फोर्ड (Ford) कार की पहली फैक्ट्री लगी थी।"
+  },
+  {
+    question: "'सिलिकॉन वैली' (Silicon Valley) कहाँ स्थित है?",
+    options: [
+      { text: "न्यूयॉर्क के पास", isCorrect: false, rationale: "न्यूयॉर्क वित्तीय केंद्र है।" },
+      { text: "कैलिफोर्निया (सैन फ्रांसिस्को के पास)", isCorrect: true, rationale: "सिलिकॉन वैली उत्तरी कैलिफोर्निया में है और यह IT उद्योग का वैश्विक केंद्र है।" },
+      { text: "फ्लोरिडा में", isCorrect: false, rationale: "फ्लोरिडा पर्यटन और अंतरिक्ष प्रक्षेपण के लिए जाना जाता है।" },
+      { text: "टेक्सास में", isCorrect: false, rationale: "टेक्सास तेल और ऊर्जा के लिए प्रसिद्ध है।" }
+    ],
+    hint: "यह Apple और Google जैसी कंपनियों का मुख्यालय क्षेत्र है।"
+  },
+  {
+    question: "महान झील (Great Lakes) औद्योगिक प्रदेश किस महाद्वीप में स्थित है?",
+    options: [
+      { text: "यूरोप", isCorrect: false, rationale: "यूरोप में महान झीलें नहीं, बल्कि रूर और राइन क्षेत्र प्रमुख हैं।" },
+      { text: "उत्तरी अमेरिका", isCorrect: true, rationale: "यह USA और कनाडा की सीमा पर स्थित 5 झीलों (सुपीरियर, मिशिगन आदि) का क्षेत्र है।" },
+      { text: "एशिया", isCorrect: false, rationale: "एशिया में यह क्षेत्र नहीं है।" },
+      { text: "ऑस्ट्रेलिया", isCorrect: false, rationale: "ऑस्ट्रेलिया में झीलें हैं पर 'Great Lakes Industrial Region' नहीं।" }
+    ],
+    hint: "इसमें शिकागो, डेट्रायट और क्लीवलैंड जैसे शहर शामिल हैं।"
+  },
+  {
+    question: "ब्रिटेन का 'मैनचेस्टर' शहर किस उद्योग के लिए ऐतिहासिक रूप से प्रसिद्ध है?",
+    options: [
+      { text: "सूती वस्त्र उद्योग", isCorrect: true, rationale: "औद्योगिक क्रांति के दौरान मैनचेस्टर दुनिया का सबसे बड़ा सूती वस्त्र उत्पादक था।" },
+      { text: "ऊनी वस्त्र उद्योग", isCorrect: false, rationale: "ऊनी वस्त्र के लिए लीड्स या ब्रैडफोर्ड अधिक जाने जाते थे।" },
+      { text: "जहाज निर्माण", isCorrect: false, rationale: "जहाज निर्माण के लिए ग्लासगो या लिवरपूल प्रसिद्ध थे।" },
+      { text: "कागज उद्योग", isCorrect: false, rationale: "यह मैनचेस्टर की मुख्य पहचान नहीं थी।" }
+    ],
+    hint: "भारत में अहमदाबाद और मुंबई को अक्सर इस शहर के नाम से तुलना की जाती है।"
+  },
+  {
+    question: "रूस का 'मास्को-इवानोवो' (Moscow-Ivanovo) क्षेत्र किस लिए जाना जाता है?",
+    options: [
+      { text: "वस्त्र उद्योग", isCorrect: true, rationale: "इवानोवो को 'रूस का मैनचेस्टर' कहा जाता है, जो वस्त्र उद्योग के लिए प्रसिद्ध है।" },
+      { text: "पेट्रोलियम", isCorrect: false, rationale: "पेट्रोलियम यूराल या साइबेरियाई क्षेत्रों में अधिक है।" },
+      { text: "जहाज निर्माण", isCorrect: false, rationale: "यह अंतर्देशीय क्षेत्र है, अतः जहाज निर्माण मुख्य नहीं है।" },
+      { text: "मत्स्य पालन", isCorrect: false, rationale: "यह कृषि और उद्योग प्रधान क्षेत्र है।" }
+    ],
+    hint: "इवानोवो को अक्सर रूस के कपड़ा केंद्र के रूप में जाना जाता है।"
+  },
+  {
+    question: "निम्न में से कौन सा 'सनराइज उद्योग' (Sunrise Industry) का उदाहरण है?",
+    options: [
+      { text: "लौह-इस्पात उद्योग", isCorrect: false, rationale: "यह एक पारंपरिक भारी उद्योग है।" },
+      { text: "सूचना प्रौद्योगिकी (IT)", isCorrect: true, rationale: "सनराइज उद्योग वे हैं जो तेजी से उभर रहे हैं और भविष्य में महत्वपूर्ण हैं, जैसे IT, स्वास्थ्य सेवा, आदि।" },
+      { text: "सूती वस्त्र उद्योग", isCorrect: false, rationale: "यह सबसे पुराने उद्योगों में से एक है।" },
+      { text: "कोयला खनन", isCorrect: false, rationale: "यह ऊर्जा का परंपरागत स्रोत है।" }
+    ],
+    hint: "यह उद्योग ज्ञान (knowledge) और तकनीक पर आधारित है।"
+  },
+  {
+    question: "किस उद्योग को 'आधारभूत उद्योग' (Basic Industry) कहा जाता है?",
+    options: [
+      { text: "लौह-इस्पात उद्योग", isCorrect: true, rationale: "लौह-इस्पात अन्य सभी उद्योगों (मशीनरी, निर्माण) के लिए आधार प्रदान करता है, इसलिए इसे आधारभूत उद्योग कहते हैं।" },
+      { text: "चीनी उद्योग", isCorrect: false, rationale: "यह उपभोक्ता आधारित कृषि उद्योग है।" },
+      { text: "वस्त्र उद्योग", isCorrect: false, rationale: "यह भी उपभोक्ता उद्योग है।" },
+      { text: "इलेक्ट्रॉनिक्स", isCorrect: false, rationale: "यह एक स्वच्छंद (footloose) उद्योग है।" }
+    ],
+    hint: "इसके बिना मशीनें बनाना असंभव है।"
+  },
+  {
+    question: "निम्नलिखित में से कौन सा एक 'फुटलूज उद्योग' (Footloose Industry) है?",
+    options: [
+      { text: "कंप्यूटर चिप निर्माण", isCorrect: true, rationale: "फुटलूज उद्योग वे होते हैं जो कच्चे माल के स्थान से बंधे नहीं होते। कंप्यूटर चिप्स का वजन कम और मूल्य अधिक होता है।" },
+      { text: "चीनी उद्योग", isCorrect: false, rationale: "गन्ना भारी होता है और सूखता है, इसलिए मिलें खेतों के पास होनी चाहिए। यह कच्चा माल आधारित है।" },
+      { text: "लौह-इस्पात", isCorrect: false, rationale: "इसमें भारी कच्चे माल (कोयला, लौह अयस्क) की आवश्यकता होती है, अतः यह स्थान विशेष पर निर्भर है।" },
+      { text: "सीमेंट उद्योग", isCorrect: false, rationale: "चूना पत्थर भारी होता है, इसलिए यह खदानों के पास ही लगाया जाता है।" }
+    ],
+    hint: "यह उद्योग कहीं भी स्थापित किया जा सकता है क्योंकि परिवहन लागत कम होती है।"
+  },
+  {
+    question: "मलेशिया की अर्थव्यवस्था में कौन सी रोपण फसल (Plantation Crop) सबसे महत्वपूर्ण रही है?",
+    options: [
+      { text: "रबर", isCorrect: true, rationale: "ऐतिहासिक रूप से मलेशिया प्राकृतिक रबर का प्रमुख उत्पादक रहा है।" },
+      { text: "गन्ना", isCorrect: false, rationale: "गन्ना क्यूबा या ब्राजील में अधिक प्रमुख है।" },
+      { text: "कपास", isCorrect: false, rationale: "कपास भारत, चीन, USA में प्रमुख है।" },
+      { text: "गेहूँ", isCorrect: false, rationale: "गेहूँ शीतोष्ण घास के मैदानों की फसल है।" }
+    ],
+    hint: "इसका उपयोग टायरों के निर्माण में होता है।"
+  },
+  {
+    question: "गहन निर्वाह कृषि (Intensive Subsistence Farming) मुख्य रूप से किन क्षेत्रों में की जाती है?",
+    options: [
+      { text: "विरल जनसंख्या वाले क्षेत्रों में", isCorrect: false, rationale: "वहाँ विस्तृत कृषि होती है।" },
+      { text: "सघन जनसंख्या वाले मानसूनी एशिया में", isCorrect: true, rationale: "अधिक जनसंख्या के कारण भूमि के छोटे टुकड़ों पर अधिक उत्पादन का दबाव होता है, जिसे गहन कृषि कहते हैं।" },
+      { text: "शीतोष्ण घास के मैदानों में", isCorrect: false, rationale: "वहाँ वाणिज्यिक अनाज कृषि होती है।" },
+      { text: "ध्रुवीय प्रदेशों में", isCorrect: false, rationale: "वहाँ कृषि संभव नहीं है।" }
+    ],
+    hint: "भारत और चीन इसके प्रमुख उदाहरण हैं।"
+  },
+  {
+    question: "निम्नलिखित में से कौन सी एक 'रोपण फसल' (Plantation Crop) नहीं है?",
+    options: [
+      { text: "चाय", isCorrect: false, rationale: "चाय एक प्रमुख रोपण फसल है।" },
+      { text: "कॉफी", isCorrect: false, rationale: "कॉफी भी रोपण फसल है।" },
+      { text: "रबर", isCorrect: false, rationale: "रबर भी रोपण फसल है।" },
+      { text: "गेहूँ", isCorrect: true, rationale: "गेहूँ एक अनाज (cereal) है जो विस्तृत कृषि या निर्वाह कृषि में उगाया जाता है, इसे रोपण फसल नहीं माना जाता।" }
+    ],
+    hint: "रोपण कृषि में आमतौर पर बागान (estates) होते हैं और फसल कई वर्षों तक उपज देती है, जबकि यह फसल हर साल बोनी पड़ती है।"
+  },
+  {
+    question: "मिश्रित कृषि (Mixed Farming) की मुख्य विशेषता क्या है?",
+    options: [
+      { text: "केवल एक ही फसल उगाना", isCorrect: false, rationale: "इसे एकल कृषि (Monoculture) कहते हैं।" },
+      { text: "फसल उत्पादन और पशुपालन दोनों साथ-साथ करना", isCorrect: true, rationale: "मिश्रित कृषि में किसान फसल उगाने के साथ-साथ मवेशी (गाय, भैंस, भेड़) भी पालता है।" },
+      { text: "विभिन्न प्रकार की सब्जियां उगाना", isCorrect: false, rationale: "यह हॉर्टिकल्चर का हिस्सा हो सकता है।" },
+      { text: "बिना रसायनों के खेती करना", isCorrect: false, rationale: "इसे जैविक कृषि (Organic Farming) कहते हैं।" }
+    ],
+    hint: "इसमें खेत से चारा मिलता है और पशुओं से खाद व दूध।"
+  },
+  {
+    question: "यूरोप का 'बर्मिंघम' (Birmingham) किस उद्योग के लिए जाना जाता है?",
+    options: [
+      { text: "लौह एवं इस्पात", isCorrect: true, rationale: "बर्मिंघम (यूके) ऐतिहासिक रूप से अपने धातु कार्यों और लौह-इस्पात उद्योग के लिए प्रसिद्ध था।" },
+      { text: "सूती वस्त्र", isCorrect: false, rationale: "सूती वस्त्र के लिए मैनचेस्टर प्रसिद्ध था।" },
+      { text: "जहाज निर्माण", isCorrect: false, rationale: "जहाज निर्माण के लिए यह प्राथमिक केंद्र नहीं है।" },
+      { text: "डेयरी", isCorrect: false, rationale: "यह एक भारी औद्योगिक शहर है।" }
+    ],
+    hint: "इसे 'Black Country' क्षेत्र का केंद्र माना जाता है।"
+  },
+  {
+    question: "जापान का सबसे महत्वपूर्ण औद्योगिक प्रदेश कौन सा है?",
+    options: [
+      { text: "क्वांटो का मैदान (टोक्यो-योकोहामा)", isCorrect: true, rationale: "टोक्यो-योकोहामा (क्वांटो मैदान) जापान का सबसे बड़ा और सघन औद्योगिक क्षेत्र है।" },
+      { text: "होक्काइडो", isCorrect: false, rationale: "होक्काइडो कम विकसित और कृषि प्रधान है।" },
+      { text: "शिकोकू", isCorrect: false, rationale: "यह मुख्य औद्योगिक हब नहीं है।" },
+      { text: "अकिता", isCorrect: false, rationale: "यह तेल क्षेत्रों के लिए जाना जाता है लेकिन मुख्य औद्योगिक क्षेत्र नहीं है।" }
+    ],
+    hint: "यहाँ जापान की राजधानी भी स्थित है।"
+  },
+  {
+    question: "रूस का 'कुजबास' (Kuzbass) क्षेत्र किस लिए प्रसिद्ध है?",
+    options: [
+      { text: "कोयला खनन", isCorrect: true, rationale: "कुजनेत्स्क बेसिन (कुजबास) रूस का सबसे बड़ा कोयला उत्पादक क्षेत्र है।" },
+      { text: "सूती वस्त्र", isCorrect: false, rationale: "वस्त्र के लिए इवानोवो है।" },
+      { text: "इलेक्ट्रॉनिक्स", isCorrect: false, rationale: "यह भारी उद्योगों का क्षेत्र है।" },
+      { text: "मत्स्य पालन", isCorrect: false, rationale: "यह अंतर्देशीय साइबेरिया में है।" }
+    ],
+    hint: "यह साइबेरिया में स्थित है और ऊर्जा का स्रोत है।"
+  },
+  {
+    question: "कनाडा का कौन सा क्षेत्र उद्योगों के लिए प्रमुख है?",
+    options: [
+      { text: "सेंट लॉरेंस घाटी और ओंटारियो झील क्षेत्र", isCorrect: true, rationale: "कनाडा के अधिकांश उद्योग टोरंटो, मॉन्ट्रियल और हैमिल्टन के आसपास इसी क्षेत्र में केंद्रित हैं।" },
+      { text: "उत्तरी ध्रुवीय क्षेत्र", isCorrect: false, rationale: "वहाँ उद्योग न के बराबर हैं।" },
+      { text: "रॉकी पर्वत की चोटियाँ", isCorrect: false, rationale: "यह दुर्गम क्षेत्र है।" },
+      { text: "युकोन का पठार", isCorrect: false, rationale: "यह खनन के लिए जाना जा सकता है लेकिन मुख्य औद्योगिक विनिर्माण क्षेत्र नहीं है।" }
+    ],
+    hint: "यह क्षेत्र अमेरिका की सीमा और महान झीलों के करीब है।"
+  },
+  {
+    question: "भूमध्यसागरीय कृषि की प्रमुख फसलें कौन सी हैं?",
+    options: [
+      { text: "चावल और चाय", isCorrect: false, rationale: "यह मानसूनी कृषि की फसलें हैं।" },
+      { text: "खट्टे फल (जैतून, अंजीर, संतरा)", isCorrect: true, rationale: "भूमध्यसागरीय जलवायु (सर्दियों में बारिश) खट्टे रसीले फलों के लिए आदर्श है।" },
+      { text: "कपास और जूट", isCorrect: false, rationale: "ये रेशेदार फसलें हैं।" },
+      { text: "रबर और कोको", isCorrect: false, rationale: "ये उष्णकटिबंधीय रोपण फसलें हैं।" }
+    ],
+    hint: "यहाँ जैतून (Olive) का तेल बहुत बनता है।"
+  },
+  {
+    question: "न्यूजीलैंड के 'केंटरबरी' के मैदान किस लिए प्रसिद्ध हैं?",
+    options: [
+      { text: "व्यापारिक अन्न कृषि और पशुपालन", isCorrect: true, rationale: "केंटरबरी के मैदान न्यूजीलैंड का प्रमुख कृषि क्षेत्र है जहाँ गेहूँ और भेड़ पालन होता है।" },
+      { text: "रेशम उत्पादन", isCorrect: false, rationale: "न्यूजीलैंड रेशम के लिए नहीं जाना जाता।" },
+      { text: "कॉफी बागान", isCorrect: false, rationale: "यहाँ की जलवायु कॉफी के लिए उपयुक्त नहीं है।" },
+      { text: "जूट की खेती", isCorrect: false, rationale: "जूट उष्णकटिबंधीय (भारत/बांग्लादेश) फसल है।" }
+    ],
+    hint: "यह न्यूजीलैंड के दक्षिणी द्वीप में स्थित एक समतल उपजाऊ क्षेत्र है।"
+  },
+  {
+    question: "निम्नलिखित में से किसे 'विश्व की इस्पात नगरी' कहा जाता था?",
+    options: [
+      { text: "पिट्सबर्ग", isCorrect: true, rationale: "पिट्सबर्ग (USA) को ऐतिहासिक रूप से 'Steel City of the World' कहा जाता था।" },
+      { text: "शिकागो", isCorrect: false, rationale: "शिकागो मांस प्रसंस्करण के लिए प्रसिद्ध था।" },
+      { text: "लंदन", isCorrect: false, rationale: "लंदन वाणिज्यिक केंद्र है।" },
+      { text: "पेरिस", isCorrect: false, rationale: "पेरिस फैशन और सौंदर्य प्रसाधन के लिए जाना जाता है।" }
+    ],
+    hint: "अब इसे 'रस्ट बाउल' कहते हैं।"
+  },
+  {
+    question: "चीन का 'शंघाई' शहर किस उद्योग के लिए प्रमुख है?",
+    options: [
+      { text: "सूती वस्त्र और जहाज निर्माण", isCorrect: true, rationale: "शंघाई चीन का सबसे बड़ा औद्योगिक नगर है, जो वस्त्र और भारी उद्योगों के लिए प्रसिद्ध है।" },
+      { text: "केवल खनन", isCorrect: false, rationale: "शंघाई एक तटीय महानगर है, खनन क्षेत्र नहीं।" },
+      { text: "लकड़ी उद्योग", isCorrect: false, rationale: "लकड़ी उद्योग आंतरिक या उत्तरी भागों में हो सकता है।" },
+      { text: "डेयरी", isCorrect: false, rationale: "यह एक भारी औद्योगिक और वाणिज्यिक केंद्र है।" }
+    ],
+    hint: "इसे यांग्त्ज़ी नदी के मुहाने पर स्थित होने का लाभ मिलता है।"
+  },
+  {
+    question: "हंगरी (यूरोप) के शीतोष्ण घास के मैदान क्या कहलाते हैं?",
+    options: [
+      { text: "पुस्टाज (Puszta)", isCorrect: true, rationale: "हंगरी में पाए जाने वाले घास के मैदानों को पुस्टाज कहा जाता है।" },
+      { text: "पम्पास", isCorrect: false, rationale: "पम्पास अर्जेंटीना में हैं।" },
+      { text: "वेल्ड", isCorrect: false, rationale: "वेल्ड अफ्रीका में हैं।" },
+      { text: "डाउन्स", isCorrect: false, rationale: "डाउन्स ऑस्ट्रेलिया में हैं।" }
+    ],
+    hint: "यह नाम 'P' से शुरू होता है लेकिन यह पम्पास नहीं है।"
+  },
+  {
+    question: "'रेंच' (Ranch) शब्द का प्रयोग किसके लिए किया जाता है?",
+    options: [
+      { text: "पशुपालन फार्म", isCorrect: true, rationale: "उत्तरी और दक्षिणी अमेरिका (विशेषकर USA और अर्जेंटीना) में बड़े पशु फार्मों को रेंच कहा जाता है।" },
+      { text: "सब्जी के खेत", isCorrect: false, rationale: "उन्हें ट्रक फार्म कहते हैं।" },
+      { text: "मछली का तालाब", isCorrect: false, rationale: "यह पिसिकल्चर है।" },
+      { text: "अंगूर का बगीचा", isCorrect: false, rationale: "इसे विनीयार्ड (Vineyard) कहते हैं।" }
+    ],
+    hint: "काउबॉय (Cowboys) यहीं काम करते थे।"
+  }
+];
+
+function App() {
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [score, setScore] = useState(0);
+  const [showResult, setShowResult] = useState(false);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [isAnswered, setIsAnswered] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const [answers, setAnswers] = useState([]); // Track user answers for review
+
+  const handleOptionClick = (option) => {
+    if (isAnswered) return;
+
+    setSelectedOption(option);
+    setIsAnswered(true);
+
+    if (option.isCorrect) {
+      setScore(score + 1);
+    }
+    
+    // Save answer
+    const newAnswers = [...answers];
+    newAnswers[currentQuestion] = option;
+    setAnswers(newAnswers);
+  };
+
+  const handleNextQuestion = () => {
+    if (currentQuestion < quizData.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+      setSelectedOption(null);
+      setIsAnswered(false);
+      setShowHint(false);
+    } else {
+      setShowResult(true);
+    }
+  };
+
+  const handleRestart = () => {
+    setCurrentQuestion(0);
+    setScore(0);
+    setShowResult(false);
+    setSelectedOption(null);
+    setIsAnswered(false);
+    setShowHint(false);
+    setAnswers([]);
+  };
+
+  if (showResult) {
+    const percentage = ((score / quizData.length) * 100).toFixed(1);
+    
+    return (
+      <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
+        {/* Header */}
+        <header className="bg-blue-700 text-white p-4 shadow-lg sticky top-0 z-10">
+          <div className="max-w-4xl mx-auto flex items-center justify-between">
+            <h1 className="text-xl md:text-2xl font-bold tracking-tight">PRAYATNA EDUCATION</h1>
+            <Award className="w-6 h-6" />
+          </div>
+        </header>
+
+        <main className="max-w-4xl mx-auto p-4 md:p-8">
+          <div className="bg-white rounded-2xl shadow-xl p-8 text-center border border-slate-200">
+            <div className="mb-6 flex justify-center">
+              {percentage >= 60 ? (
+                <div className="bg-green-100 p-4 rounded-full">
+                  <Award className="w-16 h-16 text-green-600" />
+                </div>
+              ) : (
+                <div className="bg-orange-100 p-4 rounded-full">
+                  <Award className="w-16 h-16 text-orange-600" />
+                </div>
+              )}
+            </div>
+            
+            <h2 className="text-3xl font-bold mb-2">Quiz Completed!</h2>
+            <p className="text-slate-500 mb-6">World Geography: Agriculture & Industries</p>
+            
+            <div className="grid grid-cols-2 gap-4 max-w-sm mx-auto mb-8">
+              <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                <p className="text-sm text-blue-600 font-semibold uppercase">Score</p>
+                <p className="text-3xl font-bold text-blue-800">{score} / {quizData.length}</p>
+              </div>
+              <div className="bg-purple-50 p-4 rounded-xl border border-purple-100">
+                <p className="text-sm text-purple-600 font-semibold uppercase">Percentage</p>
+                <p className="text-3xl font-bold text-purple-800">{percentage}%</p>
+              </div>
+            </div>
+
+            <button 
+              onClick={handleRestart}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-md transition-all flex items-center gap-2 mx-auto mb-12"
+            >
+              <RotateCcw className="w-5 h-5" />
+              Try Again
+            </button>
+
+            {/* Answer Key Review */}
+            <div className="text-left border-t border-slate-200 pt-8">
+              <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
+                <BookOpen className="w-6 h-6 text-blue-600" />
+                Answer Key Review
+              </h3>
+              <div className="space-y-6">
+                {quizData.map((q, idx) => (
+                  <div key={idx} className="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    <p className="font-semibold text-lg mb-2">
+                      <span className="text-slate-400 mr-2">#{idx + 1}</span>
+                      {q.question}
+                    </p>
+                    <div className="space-y-1 ml-6">
+                      {q.options.map((opt, oIdx) => (
+                        <div key={oIdx} className={`text-sm p-2 rounded flex items-start gap-2 ${
+                          opt.isCorrect 
+                            ? "bg-green-100 text-green-800 font-medium" 
+                            : answers[idx] === opt 
+                              ? "bg-red-100 text-red-800"
+                              : "text-slate-500"
+                        }`}>
+                          {opt.isCorrect && <CheckCircle className="w-4 h-4 mt-0.5 shrink-0" />}
+                          {!opt.isCorrect && answers[idx] === opt && <XCircle className="w-4 h-4 mt-0.5 shrink-0" />}
+                          <span>{opt.text}</span>
+                        </div>
+                      ))}
+                      <div className="mt-2 text-sm text-slate-600 italic bg-white p-2 rounded border border-slate-100">
+                        <span className="font-semibold text-blue-600">Explanation: </span>
+                        {q.options.find(o => o.isCorrect)?.rationale}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  const currentQData = quizData[currentQuestion];
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
+      {/* Header */}
+      <header className="bg-blue-700 text-white p-4 shadow-lg sticky top-0 z-10">
+        <div className="max-w-3xl mx-auto flex items-center justify-between">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight">PRAYATNA EDUCATION</h1>
+          <div className="text-sm bg-blue-800 px-3 py-1 rounded-full border border-blue-600">
+            Q {currentQuestion + 1} / {quizData.length}
+          </div>
+        </div>
+      </header>
+
+      {/* Progress Bar */}
+      <div className="h-2 bg-slate-200 w-full sticky top-[64px] z-10">
+        <div 
+          className="h-full bg-blue-500 transition-all duration-300 ease-out"
+          style={{ width: `${((currentQuestion + 1) / quizData.length) * 100}%` }}
+        />
+      </div>
+
+      <main className="max-w-3xl mx-auto p-4 md:p-6 pb-20">
+        {/* Question Card */}
+        <div className="bg-white rounded-2xl shadow-md p-6 md:p-8 mb-6 border border-slate-100">
+          <h2 className="text-xl md:text-2xl font-semibold mb-6 leading-relaxed text-slate-900">
+            {currentQData.question}
+          </h2>
+
+          <div className="space-y-3">
+            {currentQData.options.map((option, index) => {
+              let btnClass = "w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center justify-between group ";
+              
+              if (isAnswered) {
+                if (option.isCorrect) {
+                  btnClass += "bg-green-50 border-green-500 text-green-900";
+                } else if (selectedOption === option) {
+                  btnClass += "bg-red-50 border-red-500 text-red-900";
+                } else {
+                  btnClass += "bg-white border-slate-100 text-slate-400 opacity-60";
+                }
+              } else {
+                btnClass += "bg-white border-slate-200 hover:border-blue-400 hover:bg-blue-50 text-slate-700 hover:shadow-sm";
+              }
+
+              return (
+                <button
+                  key={index}
+                  onClick={() => handleOptionClick(option)}
+                  disabled={isAnswered}
+                  className={btnClass}
+                >
+                  <span className="font-medium text-lg">{option.text}</span>
+                  {isAnswered && option.isCorrect && <CheckCircle className="w-6 h-6 text-green-600" />}
+                  {isAnswered && !option.isCorrect && selectedOption === option && <XCircle className="w-6 h-6 text-red-600" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Action Area */}
+        <div className="space-y-4">
+          
+          {/* Hint Section */}
+          <div className="flex justify-end">
+            {!isAnswered && (
+               <button 
+                 onClick={() => setShowHint(!showHint)}
+                 className="text-blue-600 text-sm font-medium flex items-center gap-1 hover:underline"
+               >
+                 <HelpCircle className="w-4 h-4" />
+                 {showHint ? "Hide Hint" : "Need a Hint?"}
+               </button>
+            )}
+          </div>
+          
+          {showHint && !isAnswered && (
+            <div className="bg-yellow-50 p-4 rounded-xl border border-yellow-200 text-yellow-800 text-sm italic animate-fade-in">
+              💡 <span className="font-semibold">Hint:</span> {currentQData.hint}
+            </div>
+          )}
+
+          {/* Explanation / Rationale - Shows after answering */}
+          {isAnswered && (
+            <div className={`p-5 rounded-xl border ${selectedOption.isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'} animate-fade-in`}>
+              <div className="font-bold mb-1 flex items-center gap-2">
+                {selectedOption.isCorrect ? (
+                  <span className="text-green-700">Correct! 🎉</span>
+                ) : (
+                  <span className="text-red-700">Incorrect</span>
+                )}
+              </div>
+              <p className="text-slate-700 leading-relaxed">
+                <span className="font-semibold">Explanation:</span> {currentQData.options.find(o => o.isCorrect)?.rationale}
+              </p>
+            </div>
+          )}
+
+          {/* Next Button */}
+          {isAnswered && (
+            <button
+              onClick={handleNextQuestion}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 text-lg"
+            >
+              {currentQuestion === quizData.length - 1 ? "Finish Quiz" : "Next Question"}
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+
+      </main>
+    </div>
+  );
+}
+
+export default App;
